@@ -5,7 +5,9 @@ interface Message {
   content: string;
 }
 
-const API_URL = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+const API_BASE =
+  (import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env
+    ?.VITE_API_URL || "https://aatos-2-0.onrender.com";
 
 export default function App() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -24,12 +26,12 @@ export default function App() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
-      });
-
+      const res = await fetch(`${API_BASE}/api/chat`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ message: text }),
+});
+  
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data?.error || "Request failed");
